@@ -23,7 +23,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
   <!-- Hojas de estilo modularizadas -->
-  <link rel="stylesheet" href="css/styles.css?v=20261117-satin-bow-v4">
+  <link rel="stylesheet" href="css/styles.css?v=20261208-accesos">
   <link rel="stylesheet" href="css/welcome-v3.css?v=opening-hero-direct-v1">
 </head>
 <body class="envelope-active">
@@ -107,6 +107,10 @@
       <div class="hero-ornament" aria-hidden="true"><span></span><i>✦</i><span></span></div>
       <h1 class="hero-announcement">¡Nos casamos!</h1>
       <time class="hero-date" datetime="2027-01-09">09 · 01 · 2027</time>
+      <nav class="hero-shortcuts" aria-label="Accesos rápidos">
+        <button class="button" type="button" data-shortcut="confirmar">Confirmar asistencia</button>
+        <button class="button outline" type="button" data-shortcut="regalos">Ver información de regalos</button>
+      </nav>
     </div>
   </header>
 
@@ -347,7 +351,7 @@
       fill="none" stroke="#fff4cf" stroke-width="2" opacity=".8"/>
 </svg>
 </span><span class="gift-tag" aria-hidden="true">H &amp; E</span></button>
-          <button class="button gift-open-button" id="giftOpenButton" type="button">🎁 Enviar regalo</button><div class="gift-backdrop" id="giftBackdrop" hidden></div>
+          <button class="button gift-open-button" id="giftOpenButton" type="button">🎁 Enviar regalo</button><p class="gift-help">Presiona aquí para ver la información.</p><div class="gift-backdrop" id="giftBackdrop" hidden></div>
           <div class="gift-card" id="giftCard" role="dialog" aria-modal="true" aria-label="Regalos" hidden><button class="gift-close" id="giftClose" type="button" aria-label="Cerrar">×</button><div class="gift-intro" id="giftIntro"><p class="gift-open-description">Si deseas dejarnos unas palabras, puedes escribirlas aquí</p><form class="form gift-form" id="giftForm" novalidate><label for="giftGiverName">Nombre de quien realiza el regalo <span>(opcional)</span></label><input id="giftGiverName" maxlength="160" autocomplete="name" placeholder="Tu nombre"><label for="giftMessage">Mensaje para los novios <span>(opcional)</span></label><textarea id="giftMessage" maxlength="500" placeholder="Escribe unas palabras para los novios"></textarea><div class="gift-actions"><button class="button outline" id="giftMessageSubmit" type="button">Enviar dedicatoria</button><button class="button" type="submit">Continuar al regalo</button></div><p class="gift-status" id="giftStatus" role="status" aria-live="polite"></p></form></div><div class="gift-bank" id="giftBank" hidden><dl><div><dt>Titular</dt><dd>Elisbe Sanchez</dd></div><div><dt>Banco</dt><dd>BancoEstado</dd></div><div><dt>Tipo de cuenta</dt><dd>CuentaRUT</dd></div><div><dt>Número de cuenta</dt><dd>27299305</dd></div><div><dt>RUT</dt><dd>27.299.305-K</dd></div><div><dt>Correo</dt><dd><a href="mailto:elisbesanchez@gmail.com">elisbesanchez@gmail.com</a></dd></div></dl><button class="button outline" id="copyBank" type="button">Copiar datos bancarios</button><p class="gift-status" id="copyBankStatus" role="status" aria-live="polite"></p><details class="transfer-report"><summary>Ya realicé mi transferencia</summary><p>Si lo deseas, avísanos para poder revisarla. Quedará pendiente de verificación.</p><label for="transferSender">Nombre del remitente</label><input id="transferSender" maxlength="160" autocomplete="name"><label for="transferDate">Fecha de transferencia</label><input id="transferDate" type="date"><button class="button outline" id="reportTransfer" type="button">Informar transferencia</button><p class="gift-status" id="transferStatus" role="status" aria-live="polite"></p></details></div></div>
         </div>
       </div>
@@ -384,7 +388,7 @@
   <!-- Scripts: configuración y lógica funcional -->
   <script src="js/config.js?v=20261109-sage-recovered"></script>
   <script src="js/rsvp-config.js?v=20261111-rsvp"></script>
-  <script src="js/app.js?v=opening-hero-direct-v1"></script>
+  <script src="js/app.js?v=20261208-accesos"></script>
   <script src="js/rsvp-client.js?v=20261111-rsvp"></script>
   <script src="js/rsvp.js?v=20261111-rsvp"></script>
   <script src="js/gifts.js?v=20261116-final"></script>

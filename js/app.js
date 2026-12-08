@@ -374,3 +374,13 @@ window.addEventListener('touchend', releaseTouchHold, { passive: true });
 window.addEventListener('touchcancel', releaseTouchHold, { passive: true });
 
 
+
+// Conservar el fragmento del enlace familiar al navegar por la invitación.
+document.querySelectorAll('[data-shortcut]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const target = document.getElementById(button.dataset.shortcut);
+    if (!target) return;
+    finishAutoTour();
+    target.scrollIntoView({ behavior: reduceEnvelopeMotion ? 'auto' : 'smooth', block: 'start' });
+  });
+});

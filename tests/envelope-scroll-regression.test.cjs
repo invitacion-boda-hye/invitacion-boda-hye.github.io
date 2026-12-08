@@ -105,7 +105,27 @@ async function main() {
     await wait(300);
     const scroll = await client.send('Runtime.evaluate', { expression: 'window.scrollY', returnByValue: true });
     assert.ok(scroll.result.value > 100, `el gesto táctil debe desplazar la página (scrollY=${scroll.result.value})`);
-    console.log('OK: Android emulado abre el sobre y permite desplazar con el dedo.');
+    // Los accesos no deben reemplazar el token familiar que vive en el fragmento.
+    await client.send('Runtime.evaluate', { expression: "history.replaceState(null, '', '#i=' + 'A'.repeat(43)); document.querySelector('[data-shortcut=confirmar]').click()" });
+    await wait(1800);
+    const shortcut = await client.send('Runtime.evaluate', { expression: `JSON.stringify({hash: location.hash, top: document.getElementById('confirmar').getBoundingClientRect().top, tour: document.documentElement.classList.contains('auto-tour-active'), buttons: [...document.querySelectorAll('.hero-shortcuts button')].map(b => ({top: b.getBoundingClientRect().top, right: b.getBoundingClientRect().right}))})`, returnByValue: true });
+    const info = JSON.parse(shortcut.result.value);
+    assert.equal(info.hash, '#i=' + 'A'.repeat(43));
+    assert.ok(Math.abs(info.top) < 15, `el acceso debe llegar a confirmar (${info.top})`);
+    assert.equal(info.tour, false);
+    assert.ok(info.buttons[1].top > info.buttons[0].top && info.buttons.every(b => b.right <= 390), 'botones móviles apilados y visibles');
+    await client.send('Runtime.evaluate', { expression: "document.querySelector('[data-shortcut=regalos]').click()" });
+    await wait(1800);
+    const gift = await client.send('Runtime.evaluate', { expression: `JSON.stringify({hash: location.hash, top: document.getElementById('regalos').getBoundingClientRect().top})`, returnByValue: true });
+    const giftInfo = JSON.parse(gift.result.value);
+    assert.equal(giftInfo.hash, '#i=' + 'A'.repeat(43));
+    assert.ok(Math.abs(giftInfo.top) < 15, `el acceso debe llegar a regalos (${giftInfo.top})`);
+    await client.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    const desktop = await client.send('Runtime.evaluate', { expression: `JSON.stringify([...document.querySelectorAll('.hero-shortcuts button')].map(b => ({top: b.getBoundingClientRect().top, right: b.getBoundingClientRect().right})))`, returnByValue: true });
+    const buttons = JSON.parse(desktop.result.value);
+    assert.equal(buttons[0].top, buttons[1].top, 'botones de escritorio en una fila');
+    assert.ok(buttons.every(b => b.right <= 1440));
+    console.log('OK: recorrido móvil, accesos rápidos y enlace familiar verificados.');
   } finally {
     client?.close();
     chrome.kill();

@@ -2359,3 +2359,13 @@ body.invitation-revealed .hero { opacity:1; }
 }
 
 /* FIN AJUSTE ESPACIO REGALOS FINAL */
+
+/* Accesos rápidos desde la portada. */
+.hero-shortcuts { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 28px auto 0; }
+.hero-shortcuts .button { min-height: 48px; }
+.hero-shortcuts .button.outline { border-color: var(--gold); }
+.gift-help { margin: 10px auto 0; color: var(--sage-dark); font-size: .9rem; }
+@media (max-width: 600px) {
+  .hero-shortcuts { flex-direction: column; width: min(100%, 280px); }
+  .hero-shortcuts .button { width: 100%; }
+}
