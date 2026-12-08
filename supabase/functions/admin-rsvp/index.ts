@@ -227,6 +227,14 @@ Deno.serve(async (request) => {
       return json({ gifts }, 200, headers);
     }
 
+    if (action === "renameInvitation") {
+      const invitationId = requireUuid(body.invitationId, "ADMIN_INVITATION_ARGUMENT_INVALID");
+      const invitation = await rpc<unknown>(config, "rsvp_admin_rename_invitation", {
+        p_invitation_id: invitationId, p_group_name: cleanGroupName(body.groupName), p_actor_user_id: adminUserId,
+      });
+      return json({ invitation }, 200, headers);
+    }
+
     if (action === "assignSeat") {
       const tableId = requireUuid(body.tableId, "ADMIN_TABLE_ARGUMENT_INVALID");
       const attendeeId = requireUuid(body.attendeeId, "ADMIN_ATTENDEE_ARGUMENT_INVALID");

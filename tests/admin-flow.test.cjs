@@ -70,6 +70,20 @@ function findByText(node, value) {
   return null;
 }
 
+test('editar familia abre el diálogo y guarda mediante la operación administrativa', async () => {
+  const app = setup();
+  await app.submit('loginForm');
+  const button = findByText(app.get('familyList'), 'Editar nombre');
+  assert.ok(button);
+  button.listeners.click();
+  assert.equal(app.get('renameFamilyDialog').open, true);
+  assert.equal(app.get('renameFamilyName').value, 'Familia de prueba');
+  app.get('renameFamilyName').value = 'Familia corregida';
+  await app.submit('renameFamilyForm');
+  assert.ok(app.calls.includes('renameInvitation'));
+  assert.equal(app.get('renameFamilyDialog').open, false);
+});
+
 test('login exitoso carga métricas y familias tras finalizar el despacho del evento', async () => {
   const app = setup();
   await app.submit('loginForm');
