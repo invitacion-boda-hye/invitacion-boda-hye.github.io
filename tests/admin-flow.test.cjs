@@ -195,6 +195,25 @@ test('recordatorios abren WhatsApp con enlace recordado y no habilitan registro 
   assert.equal(mark.disabled, true);
 });
 
+test('recordatorio usa el texto solicitado y solo ofrece familias pendientes', async () => {
+  const id = '11111111-1111-4111-8111-111111111111';
+  const link = `https://example.invalid/#i=${'A'.repeat(43)}`;
+  const app = setup({ links: { [id]: link }, tracking: [
+    { invitationId: id, groupName: 'Familia pendiente', sentAt: null, lastReminderAt: null, state: 'pending', members: [{ fullName: 'Ana', state: 'pending' }] },
+    { invitationId: '22222222-2222-4222-8222-222222222222', groupName: 'Familia respondida', sentAt: '2026-11-01T12:00:00Z', members: [{ fullName: 'Beto', state: 'attending' }] }
+  ] });
+  await app.submit('loginForm');
+  assert.ok(findByText(app.get('reminderList'), 'Familia pendiente'));
+  assert.equal(findByText(app.get('reminderList'), 'Familia respondida'), null);
+  findByText(app.get('reminderList'), 'Abrir WhatsApp').listeners.click();
+  const text = new URL(app.openedUrl()).searchParams.get('text');
+  assert.match(text, /Recordatorio de confirmación de asistencia/);
+  assert.match(text, /15 de diciembre/);
+  assert.match(text, /Guardar confirmaciones/);
+  assert.ok(text.includes(link));
+  assert.equal(findByText(app.get('reminderList'), 'Marcar recordatorio como enviado').disabled, true);
+});
+
 test('recordatorios permiten registrar localmente un enlace original sin regenerarlo', async () => {
   const id = '11111111-1111-4111-8111-111111111111';
   const link = `https://example.invalid/#i=${'B'.repeat(43)}`;
