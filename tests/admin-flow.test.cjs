@@ -182,16 +182,19 @@ test('un 403 de membresía se distingue de un fallo local y cierra el acceso', a
   assert.equal(app.get('adminDashboard').hidden, true);
 });
 
-test('recordatorios abren WhatsApp con enlace recordado y no habilitan registro antes de plazo', async () => {
+test('recordatorios preparan mensaje con enlace recordado y no habilitan registro antes de plazo', async () => {
   const id = '11111111-1111-4111-8111-111111111111';
   const link = `https://example.invalid/#i=${'A'.repeat(43)}`;
   const app = setup({ links: { [id]: link }, tracking: [{ invitationId: id, groupName: 'Familia de prueba', sentAt: '2026-11-01T12:00:00Z', lastReminderAt: new Date().toISOString(), members: [{ fullName: 'Ana Prueba', state: 'pending' }] }] });
   await app.submit('loginForm');
-  const prepare = findByText(app.get('reminderList'), 'Abrir WhatsApp');
+  const prepare = findByText(app.get('reminderList'), 'Preparar recordatorio');
   const mark = findByText(app.get('reminderList'), 'Marcar recordatorio como enviado');
   prepare.listeners.click();
-  assert.match(app.openedUrl(), /^https:\/\/wa\.me\/\?text=/);
-  assert.match(decodeURIComponent(app.openedUrl()), /#i=A{43}/);
+  assert.equal(app.get('messagePreviewDialog').open, true);
+  await app.get('copyPreviewMessage').listeners.click();
+  assert.match(app.copiedText(), /#i=A{43}/);
+  assert.match(app.copiedText(), /💌/);
+  assert.equal(app.openedUrl(), '');
   assert.equal(mark.disabled, true);
 });
 
@@ -205,8 +208,8 @@ test('recordatorio usa el texto solicitado y solo ofrece familias pendientes', a
   await app.submit('loginForm');
   assert.ok(findByText(app.get('reminderList'), 'Familia pendiente'));
   assert.equal(findByText(app.get('reminderList'), 'Familia respondida'), null);
-  findByText(app.get('reminderList'), 'Abrir WhatsApp').listeners.click();
-  const text = new URL(app.openedUrl()).searchParams.get('text');
+  findByText(app.get('reminderList'), 'Preparar recordatorio').listeners.click();
+  const text = app.get('messagePreviewText').value;
   assert.match(text, /Recordatorio de confirmación de asistencia/);
   assert.match(text, /15 de diciembre/);
   assert.match(text, /Guardar confirmaciones/);
@@ -219,11 +222,13 @@ test('recordatorios permiten registrar localmente un enlace original sin regener
   const link = `https://example.invalid/#i=${'B'.repeat(43)}`;
   const app = setup({ tracking: [{ invitationId: id, groupName: 'Familia de prueba', sentAt: '2026-11-01T12:00:00Z', lastReminderAt: null, members: [{ fullName: 'Ana Prueba', state: 'pending' }] }] });
   await app.submit('loginForm');
-  findByText(app.get('reminderList'), 'Abrir WhatsApp').listeners.click();
+  findByText(app.get('reminderList'), 'Preparar recordatorio').listeners.click();
   assert.equal(app.get('reminderLinkDialog').open, true);
   app.get('reminderOriginalLink').value = link;
   await app.get('reminderLinkForm').listeners.submit({ preventDefault() {} });
-  assert.match(app.openedUrl(), /^https:\/\/wa\.me\/\?text=/);
+  assert.equal(app.get('messagePreviewDialog').open, true);
+  assert.match(app.get('messagePreviewText').value, /#i=B{43}/);
+  assert.equal(app.openedUrl(), '');
   assert.match(app.storage.get('rsvp-invitation-links'), /B{43}/);
   assert.equal(app.calls.includes('recordReminder'), false);
 });
